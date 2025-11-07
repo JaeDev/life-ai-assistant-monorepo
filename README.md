@@ -1,109 +1,93 @@
-# LifeAssistMonorepo
+# 🏠 Life Assist Monorepo
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+## 🎯 첫번째 프로젝트 개요: Voice Kitchen
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+Life Assist의 첫 번째 애플리케이션인 Voice Kitchen은 핸즈프리 AI 요리 코치 프로젝트입니다. 사용자가 소셜 미디어(YouTube/TikTok) 링크를 제공하면, AI (Gemini)가 레시피를 분석하여 음성 명령 기반의 단계별 디지털 요리책으로 변환해 줍니다.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/js?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+### 🏗️ 아키텍처 및 기술 스택
 
-## Generate a library
+본 프로젝트는 Nx를 기반으로 하는 모노레포 구조로, 세 가지 주요 애플리케이션과 하나의 공유 라이브러리로 구성됩니다.
 
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
-```
+| 구성 요소| 기술 스택 | 경로 | 역할
+| --- | --- | --- | ---
+| voicekitchen-backend | NestJS, TypeScript | apps/voicekitchen-backend | API 엔드포인트 제공
+| voicekitchen-admin | Next.js, React, TypeScript | apps/voicekitchen-admin |  관리자 및 웹 프론트엔드 (백엔드 테스트용 UI 포함)
+| voicekitchen-client | Flutter | apps/voicekitchen-client | 크로스 플랫폼 모바일 클라이언트
+| models | TypeScript Interface | libs/models |백엔드/프론트엔드 간 공유 데이터 타입 정의
 
-## Run tasks
+### 💡아키텍처 태그(Tags) 정의
 
-To build the library use:
+    Nx Tags는 프로젝트 간의 의존성 경계를 정의하고 빌드 범위를 지정하기 위한 핵심 메타데이터입니다.
+    
+    | 태그 유형 | 이름 | 역할 | 적용 프로젝트
+    | --- | --- | --- | ---
+    | **Scope** | scope:backend | 백엔드 서비스 영역 | voicekitchen-backend
+    |       | scope:admin | 관리자 웹/프론트엔드 영역 | voicekitchen-admin
+    |       | scope:client | 모바일/크로스플랫폼 클라이언트 영역 | voicekitchen-client
+    |       | scope:shared | 공유 라이브러리 영역 | libs/models
+    | **Type**  | type:api | 외부 노출 API 엔드포인트 제공 | voicekitchen-backend
+    |       | type:web | 웹 애플리케이션 | voicekitchen-admin
+    |       | type:mobile | 모바일 애플리케이션 | voicekitchen-client
+    |       | type:data | 순수 데이터 타입 정의 | libs/models
 
-```sh
-npx nx build pkg1
-```
+### 🛠️ 개발 환경 설정 및 실행
 
-To run any task with Nx use:
+1. 전제 조건
 
-```sh
-npx nx <target> <project-name>
-```
+    * Node.js (LTS 버전 권장)
+    * npm 또는 yarn
+    * Flutter SDK (v3.x 이상) 및 관련 환경 변수 설정
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+2. 의존성 설치
+    
+    모노레포 루트 디렉토리에서 실행합니다.
+    ```bash
+    npm install
+    # 또는
+    yarn install
+    ```
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
 
-## Versioning and releasing
+3. 환경 변수 설정 (필수)
 
-To version and release the library use
+    백엔드 AI 분석을 위해 .env 파일을 생성하거나, 실행 명령어에 환경 변수를 포함해야 합니다.
 
-```
-npx nx release
-```
 
-Pass `--dry-run` to see what would happen without actually releasing the library.
+4. 프로젝트 실행
 
-[Learn more about Nx release &raquo;](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+    Nx를 사용하여 특정 프로젝트를 실행합니다.
+    ```bash
+    ⚙️ 백엔드 (NestJS) 실행
 
-## Keep TypeScript project references up to date
+    # 개발 모드 실행 (와치 모드)
+    npx nx serve voicekitchen-backend
+    ```
 
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
+    ```bash
+    💻 관리자 웹 (Next.js) 실행
 
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
+    # 개발 모드 실행
+    npx nx serve voicekitchen-admin
+    ```
 
-```sh
-npx nx sync
-```
+    ```bash
+    📱 모바일 클라이언트 (Flutter) 실행
+    특정 장치(시뮬레이터/브라우저)를 지정하여 실행합니다.
 
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
+    # 웹 브라우저 (Chrome)에서 실행
+    npx nx serve voicekitchen-client --configuration=web
 
-```sh
-npx nx sync:check
-```
+    # iOS 시뮬레이터에서 실행
+    npx nx serve voicekitchen-client --configuration=ios
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
+    # 안드로이드 에뮬레이터에서 실행
+    npx nx serve voicekitchen-client --configuration=android
+    ```
 
-## Set up CI!
 
-### Step 1
 
-To connect to Nx Cloud, run the following command:
+# 💡 개발 가이드라인
 
-```sh
-npx nx connect
-```
+코드 일관성: 모든 프로젝트는 루트의 .eslintrc.json 규칙을 따릅니다.
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/nx-api/js?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+의존성 제어: 새로운 라이브러리 참조 시, project.json의 태그 규칙을 위반하지 않도록 주의하십시오. (예: scope:client는 scope:backend를 직접 참조할 수 없습니다

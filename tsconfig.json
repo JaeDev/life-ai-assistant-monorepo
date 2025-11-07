@@ -2,5 +2,21 @@
   "extends": "./tsconfig.base.json",
   "compileOnSave": false,
   "files": [],
-  "references": []
+  "references": [
+    {
+      "path": "./apps/voicekitchen-backend-e2e"
+    },
+    {
+      "path": "./apps/voicekitchen-backend"
+    },
+    {
+      "path": "./apps/voicekitchen-admin"
+    },
+    {
+      "path": "./libs"
+    },
+    {
+      "path": "./libs/models"
+    }
+  ]
 }
